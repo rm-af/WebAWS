@@ -1,0 +1,44 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Resources:
+  MyDBSubnetGroup:
+    Type: "AWS::RDS::DBSubnetGroup"
+    Properties:
+      DBSubnetGroupDescription: "Subnet group for RDS"
+      SubnetIds:
+        - "subnet-0c3281af18961b221"  # Private Subnet 1
+        - "subnet-0f65243535471b85f"  # Private Subnet 2
+      Tags:
+        - Key: Name
+          Value: MyDBSubnetGroup
+
+  # MyDBSecurityGroup:
+  #   Type: "AWS::EC2::SecurityGroup"
+  #   Properties:
+  #     GroupDescription: "Allow access to RDS from application servers"
+  #     VpcId: "vpc-abcdefgh12345678"
+  #     SecurityGroupIngress:
+  #       - IpProtocol: "tcp"
+  #         FromPort: 3306
+  #         ToPort: 3306
+  #         SourceSecurityGroupId: "sg-application-secgrp"  # Application Security Group
+
+  MyRDSInstance:
+    Type: "AWS::RDS::DBInstance"
+    Properties:
+      DBInstanceIdentifier: "inventory-db"
+      Engine: "mysql"
+      EngineVersion: "8.0"
+      DBInstanceClass: "db.t3.micro"
+      AllocatedStorage: "20"
+      MasterUsername: "admin"
+      MasterUserPassword: "inventorydbapp"  # Jangan gunakan hard-coded password di produksi
+      DBSubnetGroupName: !Ref MyDBSubnetGroup
+      VPCSecurityGroups:
+        - "sg-0dcbbe7d642bcd34b"
+      BackupRetentionPeriod: 7
+      MultiAZ: false  # Set true jika ingin high availability
+      PubliclyAccessible: false  # Agar tidak memiliki IP publik
+      StorageType: "gp2"
+      Tags:
+        - Key: Environment
+          Value: Production
